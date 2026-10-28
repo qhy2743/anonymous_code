@@ -79,7 +79,7 @@ data/                              # User-provided or generated; not distributed
     └── clinical_pairwise/<task>/fold_*/
 ```
 
-All modalities must use matching subject identifiers and ROI order. Supply your own disjoint train/validation/test folds for each binary task. The repository reads these partitions but does not generate them. 
+All modalities must use matching subject identifiers and ROI order. Supply your own disjoint train/validation/test folds for each binary task.
 
 ## 3. Generate scaffold and triangle time series
 
