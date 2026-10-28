@@ -6,8 +6,9 @@ Anonymous core implementation of three binary classification tasks: **AD vs MCI*
 
 1. **Julia topology generation:** `SimplicialTS` computes per-time-point frequency/persistence scaffold matrices and violating-triangle weights from ROI time series.
 2. **Higher-order hypergraph construction:** Python averages the HDF5 outputs across time, selects scaffold neighborhoods and strong triangles, and saves weighted hyperedges plus sparse incidence matrices as NPZ files.
-3. **Additional views:** KNN graphs are constructed from FC row features; clinical attribute graphs are constructed using existing binary train/validation/test folds.
-4. **Training:** a typed relational hypergraph encoder, an HGNN+ connectivity encoder, and a clinical attribute encoder produce representations for binary classification. The two imaging embeddings are fused and conditioned by learned scale/shift from the clinical embedding.
+3. **KNN graph construction:** KNN graphs are built from FC row features.
+4. **Clinical attribute graph construction:** Clinical attribute graphs are built using the existing binary train/validation/test folds.
+5. **Training:** The model is trained with three encoders.
 
 The objective is cross-entropy + `alpha` × within-subject node contrastive loss + `beta` × imaging/clinical orthogonality loss. Both imaging views use FC rows as features. Binary training uses attention pooling by default.
 
