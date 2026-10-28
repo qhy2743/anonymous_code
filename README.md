@@ -141,8 +141,4 @@ Use `--help` for all options. Override external inputs through `--fc_root`, `--t
 | Dropout | 0.4 |
 | `alpha` / `beta` | 0.15 / 40 |
 
-Validation accuracy selects the checkpoint, with validation macro-F1 breaking ties. Each fold's selected checkpoint is evaluated on its test set. Checkpoints and JSON/JSONL summaries are saved under `outputs/`, excluded by `.gitignore`. No experimental results are distributed.
 
-## Verification
-
-The synthetic model check covers binary forward/backward propagation and a final batch of one subject. Additional release checks exercise higher-order conversion, data loading, all three binary training tasks, evaluation, and checkpoint/summary output using temporary synthetic inputs. See [release notes](docs/RELEASE_NOTES.md) for the Julia validation status. No real-data experiment or GPU training is part of these checks.
