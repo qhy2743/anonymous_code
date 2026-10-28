@@ -4,8 +4,6 @@ Anonymous core implementation of three binary classification tasks: **AD vs MCI*
 
 No participant data, prepared graphs, dataset partitions, partition-generation scripts, trained weights, experimental results, visualization, ablation runners, or hyperparameter-search scripts are included.
 
-中文说明：[README_zh.md](README_zh.md). Input schemas: [docs/INPUT_FORMAT.md](docs/INPUT_FORMAT.md). Source and packaging notes: [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
-
 ## Included pipeline
 
 1. **Julia topology generation:** `SimplicialTS` computes per-time-point frequency/persistence scaffold matrices and violating-triangle weights from ROI time series.
