@@ -10,7 +10,7 @@ Anonymous core implementation of three binary classification tasks: **AD vs MCI*
 4. **Clinical attribute graph construction:** Clinical attribute graphs are built using the existing binary train/validation/test folds.
 5. **Training:** The model is trained with three encoders.
 
-The objective is cross-entropy + `alpha` × within-subject node contrastive loss + `beta` × imaging/clinical orthogonality loss.
+The objective is cross-entropy + alpha × within-subject node contrastive loss + beta × imaging/clinical orthogonality loss.
 
 ## Code layout
 
