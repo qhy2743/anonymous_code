@@ -11,13 +11,12 @@ No participant data, prepared graphs, dataset partitions, partition-generation s
 3. **Additional views:** KNN graphs are constructed from FC row features; clinical attribute graphs are constructed using existing binary train/validation/test folds.
 4. **Training:** a typed relational hypergraph encoder, an HGNN+ connectivity encoder, and a clinical attribute encoder produce representations for binary classification. The two imaging embeddings are fused and conditioned by learned scale/shift from the clinical embedding.
 
-The objective is cross-entropy + `alpha` × within-subject node contrastive loss + `beta` × imaging/clinical orthogonality loss. Both imaging views use FC rows as features. The loader also requires time courses for alignment and retains the first 67 time points. Binary training uses attention pooling by default.
+The objective is cross-entropy + `alpha` × within-subject node contrastive loss + `beta` × imaging/clinical orthogonality loss. Both imaging views use FC rows as features. Binary training uses attention pooling by default.
 
 ## Code layout
 
 ```text
 .
-├── smoke_check.py                   # Synthetic binary forward/backward check
 ├── requirements.txt
 ├── julia/
 │   ├── README.md
@@ -53,7 +52,6 @@ python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python smoke_check.py
 ```
 
 DHG 0.9.5 requires PyTorch 1.x and NumPy below 2. This release pins PyTorch 1.13.1 and NumPy 1.26.4. `h5py` is included for HDF5 conversion. DHG's transitive dependencies may include plotting/optimization packages; no corresponding workflows are bundled here.
