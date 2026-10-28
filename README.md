@@ -2,8 +2,6 @@
 
 Anonymous core implementation of three binary classification tasks: **AD vs MCI**, **AD vs NC**, and **MCI vs NC**. The release includes the complete code path from time series to scaffold/triangle hypergraphs, followed by multi-view model training.
 
-No participant data, prepared graphs, dataset partitions, partition-generation scripts, trained weights, experimental results, visualization, ablation runners, or hyperparameter-search scripts are included.
-
 ## Included pipeline
 
 1. **Julia topology generation:** `SimplicialTS` computes per-time-point frequency/persistence scaffold matrices and violating-triangle weights from ROI time series.
