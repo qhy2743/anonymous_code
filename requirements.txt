@@ -1,0 +1,9 @@
+# Verified with Python 3.10. DHG 0.9.5 requires PyTorch < 2 and NumPy < 2.
+torch==1.13.1
+dhg==0.9.5
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+tqdm==4.67.3
+h5py==3.16.0

@@ -1,0 +1,51 @@
+# Local inputs, prepared caches, folds, and outputs
+/data/
+/outputs/
+/output/
+/cache/
+/splits/
+**/checkpoints/
+**/params_out/
+**/out/
+
+# Data and model artifacts, wherever they are placed
+*.csv
+*.tsv
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.hd5
+*.mat
+*.nii
+*.nii.gz
+*.log
+*.jsonl
+*.zip
+*.tar
+*.tar.gz
+
+# Python and local environment
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Julia runtime caches and optional system images
+.julia/
+*.ji
+*.so
+*.dylib
+*.dll
