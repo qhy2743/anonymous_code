@@ -81,18 +81,11 @@ data/                              # User-provided or generated; not distributed
 
 All modalities must use matching subject identifiers and ROI order. Supply your own disjoint train/validation/test folds for each binary task.
 
-## 3. Generate scaffold and triangle time series
+## 3. Higher-order topological hypergraph construction
 
-```bash
-for label in NC MCI AD; do
-  INPUT_ROOT="data/timecourse/$label" \
-  OUTPUT_ROOT="data/topology/scaffold_1/$label" \
-  INPUT_FORMAT=txt \
-  bash julia/batch_launch_all_patients.sh 6 1 || break
-done
-```
+First, follow the [Julia generation instructions](julia/README.md#batch-generation) to generate scaffold and violating-triangle time series from the ROI time courses. Save the HDF5 outputs under `data/topology/scaffold_1/{NC,MCI,AD}/` using the frequency scaffold (`-f 1`). The Julia README provides the batch command, single-subject example, and output format.
 
-## 4. Convert higher-order outputs into hypergraphs
+Then convert these outputs into weighted scaffold and triangle hypergraphs:
 
 ```bash
 python -m src.graphbuild.build_higher_order \
@@ -107,14 +100,14 @@ Set `--num_v` to your ROI count. The default construction uses positive scaffold
 
 The converter emits zero-based edge indices, edge weights, and sparse CSR incidence matrices. `--triangle_flag 2` is a **filename/metadata tag** matching the model loader's default; it does not request a different triangle algorithm. `--scaffold_flag` must describe the Julia input used. These options now have independent names so the default `scaffold_1 + triangles` inputs match the training loader directly.
 
-## 5. Build KNN and clinical graphs
+## 4. Build KNN and clinical graphs
 
 ```bash
 python src/graphbuild/bulid_hypergraph_knn.py
 python src/graphbuild/build_hypergraph_attribute_pairwise.py
 ```
 
-## 6. Train the three binary tasks
+## 5. Train the three binary tasks
 
 ```bash
 # Default --task all runs all three tasks.
