@@ -1,35 +1,137 @@
-# Scaffold and violating-triangle generation
+# ReCo-HGNN: Relation-Aware Hypergraph Neural Network with Clinical Conditioning for Alzheimer's Disease Diagnosis
 
-`SimplicialTS/src/SimplicialTS.jl` is copied from the source model's Julia implementation. Its numerical computation kernel is retained unchanged. `Project.toml` and `Manifest.toml` retain the original package identity, authorship metadata, and dependency versions. This third-party attribution is not the identity of the anonymous model submission.
+Anonymous core implementation of three binary classification tasks: **AD vs MCI**, **AD vs NC**, and **MCI vs NC**. The release includes the complete code path from time series to scaffold/triangle hypergraphs, followed by model training.
 
-The kernel includes a Julia adaptation of the sliced-Wasserstein calculation, with the original attribution and links retained in the source. No new license is assigned to this bundled code.
+## Included pipeline
 
-## Setup
+1. **Julia topology generation:** `SimplicialTS` computes per-time-point frequency/persistence scaffold matrices and violating-triangle weights from ROI time series.
+2. **Higher-order hypergraph construction:** Python averages the HDF5 outputs across time, selects scaffold neighborhoods and strong triangles, and saves weighted hyperedges plus sparse incidence matrices as NPZ files.
+3. **KNN graph construction:** KNN graphs are built from FC row features.
+4. **Clinical attribute graph construction:** Clinical attribute graphs are built using the existing binary train/validation/test folds.
+5. **Training:** The model is trained with three encoders.
 
-Use Julia 1.10.2 from the repository root:
+The objective is cross-entropy + alpha × within-subject node contrastive loss + beta × imaging/clinical orthogonality loss.
+
+## Code layout
+
+```text
+.
+├── requirements.txt
+├── julia/
+│   ├── README.md
+│   ├── batch_launch_all_patients.sh # Original Bash batch-entry style
+│   ├── simplicial_multivariate.jl   # Portable single-subject entry
+│   └── SimplicialTS/
+│       ├── Project.toml
+│       ├── Manifest.toml
+│       └── src/SimplicialTS.jl      # Original topology computation kernel
+├── docs/
+└── src/
+    ├── graphbuild/
+    │   ├── build_higher_order.py    # Scaffold/triangles HDF5 → hypergraph NPZ
+    │   ├── bulid_hypergraph_knn.py
+    │   ├── build_hypergraph_attribute_pairwise.py
+    │   ├── incidence.py
+    │   └── node_features.py
+    └── utils/
+        ├── train_ADNI.py        # Sole task entry; contains all pairwise loops
+        ├── train.py                # Shared epoch, metrics, and checkpoint helpers
+        ├── models.py
+        ├── loss.py
+        ├── data.py
+        └── cli.py
+```
+
+## 1. Install
+
+Python 3.10 is used for the release checks. Run commands from the repository root:
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+DHG 0.9.5 requires PyTorch 1.x and NumPy below 2. This release pins PyTorch 1.13.1 and NumPy 1.26.4. `h5py` is included for HDF5 conversion. DHG's transitive dependencies may include plotting/optimization packages; no corresponding workflows are bundled here.
+
+For topology generation, install Julia 1.10.2, make `julia` available on `PATH`, and instantiate the bundled environment:
 
 ```bash
 julia --project=julia/SimplicialTS -e 'using Pkg; Pkg.instantiate()'
 ```
 
-## Single subject
+The original package metadata and dependency lockfile are retained. A compiled sysimage, a Julia binary archive, and source data are not required in the repository. First use can take longer while Julia compiles dependencies. See [julia/README.md](julia/README.md) for single-subject execution and source attribution.
 
-```bash
-julia --project=julia/SimplicialTS julia/simplicial_multivariate.jl \
-  data/timecourse/NC/subject_001.txt \
-  -s data/topology/scaffold_1/NC/subject_001 \
-  -o data/topology/scaffold_1/NC/subject_001_triangles -f 1
+## 2. Supply your inputs
+
+```text
+data/                              # User-provided or generated; not distributed
+├── fc/{NC,MCI,AD}/                 # <subject_id>.txt, ROI × ROI
+├── timecourse/{NC,MCI,AD}/         # <subject_id>.txt, time × ROI
+├── clinical.csv                   # Identifier, diagnosis, binary attributes
+├── splits/pairwise/<task>/fold_*.json
+├── topology/scaffold_1/{NC,MCI,AD}/
+└── cache/
+    ├── scaffold_1/{NC,MCI,AD}/
+    ├── triangles/{NC,MCI,AD}/
+    ├── knn/{NC,MCI,AD}/
+    └── clinical_pairwise/<task>/fold_*/
 ```
 
-The example identifier is a placeholder. Input `.txt` files are whitespace-delimited **time × ROI** matrices. `.mat` files must contain one double-precision **ROI × time** matrix, as expected by the retained loader. Use at least three ROIs, finite values, and nonconstant time courses for every ROI.
+All modalities must use matching subject identifiers and ROI order. Supply your own disjoint train/validation/test folds for each binary task.
 
-Output prefixes receive the `.hd5` extension automatically. Numeric HDF5 keys are 1-based time indices. Scaffold datasets are `[R, R]` matrices; triangle datasets contain `binomial(R, 3)` weights in the combination order used by the source kernel. Non-violating triangle entries are zero.
+## 3. Higher-order topological hypergraph construction
 
-- `-f 1`: frequency scaffold.
-- `-f 2`: persistence scaffold.
-- `-t FIRST LAST`: inclusive output time range. `LAST=0` means the end; the default processes all time points. Normalization is computed from the complete input.
-- `-w`: retained Wasserstein option for auxiliary higher-order indicators.
+First, follow the [Julia generation instructions](julia/README.md#batch-generation) to generate scaffold and violating-triangle time series from the ROI time courses. Save the HDF5 outputs under `data/topology/scaffold_1/{NC,MCI,AD}/` using the frequency scaffold (`-f 1`). The Julia README provides the batch command, single-subject example, and output format.
 
-The entry prints the original auxiliary indicators to standard output. The Bash batch script stores them in local logs; training consumes only the scaffold and triangle files. Time points are processed serially to avoid concurrent writes through shared HDF5 handles. The portable entry also fixes indexing of non-default time windows and does not create dummy `None.hd5` files.
+Then convert these outputs into weighted scaffold and triangle hypergraphs:
 
-For batches, use `bash julia/batch_launch_all_patients.sh 6 1` from the repository root. Configure `INPUT_ROOT`, `OUTPUT_ROOT`, `INPUT_FORMAT` (`mat` by default, or `txt`), and optionally `JULIA_BIN` as environment variables. Each invocation processes one class directory, as in the original script. Convert outputs with `python -m src.graphbuild.build_higher_order --help` as described in the main README. Neither the Julia environment nor Python conversion includes participant data or generated outputs.
+```bash
+python -m src.graphbuild.build_higher_order \
+  --input_root data/topology/scaffold_1 \
+  --out_scaffold_root data/cache/scaffold_1 \
+  --out_triangles_root data/cache/triangles \
+  --scaffold_flag 1 --triangle_flag 2 \
+  --mode both --num_v 116 --scaffold_topk 8 --triangle_topk 1000
+```
+
+Set `--num_v` to your ROI count. The default construction uses positive scaffold neighbors, at most eight neighbors plus the center ROI, and a minimum hyperedge size of three. Duplicate scaffold hyperedges retain the greater weight. Triangle weights are averaged over time; positive entries are ranked and the strongest 1,000 are retained as three-ROI hyperedges.
+
+The converter emits zero-based edge indices, edge weights, and sparse CSR incidence matrices. `--triangle_flag 2` is a **filename/metadata tag** matching the model loader's default; it does not request a different triangle algorithm. `--scaffold_flag` must describe the Julia input used. These options now have independent names so the default `scaffold_1 + triangles` inputs match the training loader directly.
+
+## 4. Build KNN and clinical graphs
+
+```bash
+python src/graphbuild/bulid_hypergraph_knn.py
+python src/graphbuild/build_hypergraph_attribute_pairwise.py
+```
+
+## 5. Train the three binary tasks
+
+```bash
+# Default --task all runs all three tasks.
+python -m src.utils.train_ADNI --task all --device cpu
+
+# Or select one binary task.
+python -m src.utils.train_ADNI --task AD_vs_MCI --device cpu
+python -m src.utils.train_ADNI --task AD_vs_NC --device cpu
+python -m src.utils.train_ADNI --task MCI_vs_NC --device cpu
+```
+
+The first class in the task name is label 1; the second is label 0. The full pairwise configuration, label mapping, single-task training loop, and task dispatcher are contained in `train_ADNI.py`.
+
+Use `--help` for all options. Override external inputs through `--fc_root`, `--timecourse_root`, `--view2_cache_dir`, `--scaffold1_root`, `--triangles_root`, `--pairwise_splits_root`, and `--view3_fold_cache_dir`. Paths are relative to the current working directory unless absolute. `--csv_path` is configuration metadata during training; changing it does not rebuild clinical caches.
+
+| CLI default | Value |
+| --- | --- |
+| Epochs / patience | 100 / 10 |
+| Batch size | 32 |
+| Learning rate / weight decay | 0.001 / 0.0001 |
+| Encoder hidden width | 128 |
+| Subject / fused embedding width | 64 / 64 |
+| Classifier hidden width | 32 |
+| Dropout | 0.4 |
+| `alpha` / `beta` | 0.15 / 40 |
+
+
