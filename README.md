@@ -92,10 +92,6 @@ for label in NC MCI AD; do
 done
 ```
 
-The Bash script processes one class directory per invocation, matching the original batch workflow. The loop above runs all three classes. The positional arguments are the Julia thread count and scaffold flag (`1`: frequency; `2`: persistence). Set `JULIA_BIN=/path/to/julia` if needed. Input format defaults to `mat`; set `INPUT_FORMAT=txt` for the time-course text files above. MATLAB inputs must contain one ROI × time matrix. Logs and failed-subject lists are written below the output directory.
-
-To generate persistence scaffolds, pass `6 2` and choose a separate output directory. The scaffold flag does not change the violating-triangle weights. The batch script processes all time points; use the single-subject Julia entry for a specific time window.
-
 ## 4. Convert higher-order outputs into hypergraphs
 
 ```bash
