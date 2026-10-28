@@ -1,4 +1,4 @@
-# Multi-view Hypergraph Learning for Pairwise Classification
+# ReCo-HGNN: Relation-Aware Hypergraph Neural Network with Clinical Conditioning for Alzheimer's Disease Diagnosis
 
 Anonymous core implementation of three binary classification tasks: **AD vs MCI**, **AD vs NC**, and **MCI vs NC**. The release includes the complete code path from time series to scaffold/triangle hypergraphs, followed by multi-view model training.
 
