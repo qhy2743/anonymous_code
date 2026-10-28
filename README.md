@@ -118,10 +118,6 @@ python src/graphbuild/bulid_hypergraph_knn.py
 python src/graphbuild/build_hypergraph_attribute_pairwise.py
 ```
 
-These files retain their original `if __name__ == "__main__"` entry blocks. Configure KNN paths and `k` in `construct_hyperedges_ADNI_knn()` / its bottom-of-file call; configure the clinical CSV, fold directory, cache directory, and `feature_start_col` in `BuildView3FoldCacheConfig`. Defaults use the `data/` layout above.
-
-`feature_start_col` is the **zero-based column index** of the first binary attribute. For a table starting with `subject_id,diagnosis,attribute_1,...`, use `2`. Keep identifier and diagnosis columns outside the model features. Encode raw clinical measurements into binary indicators before invoking this builder. Attribute-node features and propagation use only each fold's training subjects.
-
 ## 6. Train the three binary tasks
 
 ```bash
