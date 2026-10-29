@@ -25,7 +25,6 @@ The objective is cross-entropy + alpha × within-subject node contrastive loss +
 │       ├── Project.toml
 │       ├── Manifest.toml
 │       └── src/SimplicialTS.jl      # Original topology computation kernel
-├── docs/
 └── src/
     ├── graphbuild/
     │   ├── build_higher_order.py    # Scaffold/triangles HDF5 → hypergraph NPZ
