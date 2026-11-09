@@ -63,21 +63,7 @@ julia --project=julia/SimplicialTS -e 'using Pkg; Pkg.instantiate()'
 The original package metadata and dependency lockfile are retained. A compiled sysimage, a Julia binary archive, and source data are not required in the repository. First use can take longer while Julia compiles dependencies. See [julia/README.md](julia/README.md) for single-subject execution and source attribution.
 
 ## 2. Supply your inputs
-
-```text
-data/                              # User-provided or generated; not distributed
-├── fc/{NC,MCI,AD}/                 # <subject_id>.txt, ROI × ROI
-├── timecourse/{NC,MCI,AD}/         # <subject_id>.txt, time × ROI
-├── clinical.csv                   # Identifier, diagnosis, binary attributes
-├── splits/pairwise/<task>/fold_*.json
-├── topology/scaffold_1/{NC,MCI,AD}/
-└── cache/
-    ├── scaffold_1/{NC,MCI,AD}/
-    ├── triangles/{NC,MCI,AD}/
-    ├── knn/{NC,MCI,AD}/
-    └── clinical_pairwise/<task>/fold_*/
-```
-
+The imaging and clinical data used in this study were obtained from the [Alzheimer&#39;s Disease Neuroimaging Initiative (ADNI)](https://adni.loni.usc.edu/). Please visit the ADNI website to apply for access under its Data Use Agreement. Raw and processed participant-level data are not included in this repository.
 All modalities must use matching subject identifiers and ROI order. Supply your own disjoint train/validation/test folds for each binary task.
 
 ## 3. Higher-order topological hypergraph construction
