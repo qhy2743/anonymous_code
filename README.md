@@ -2,6 +2,12 @@
 
 Anonymous core implementation of three binary classification tasks: **AD vs MCI**, **AD vs NC**, and **MCI vs NC**. The release includes the complete code path from time series to scaffold/triangle hypergraphs, followed by model training.
 
+## Framework overview
+
+[![Overview of the ReCo-HGNN framework: multi-view hypergraph construction, relation-aware hypergraph learning, and clinical conditioning and prediction.](docs/figures/framework.png)](docs/figures/framework.pdf)
+
+**Figure 1.** Overview of ReCo-HGNN. (a) Multi-view hypergraph construction from imaging and clinical data. (b) Relation-aware hypergraph learning. (c) Clinical conditioning and prediction. Click the figure to view the [original PDF](docs/figures/framework.pdf).
+
 ## Included pipeline
 
 1. **Julia topology generation:** `SimplicialTS` computes per-time-point frequency/persistence scaffold matrices and violating-triangle weights from ROI time series.
